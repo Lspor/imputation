@@ -7,7 +7,7 @@ Copyright 2022, University of Pittsburgh. All Rights Reserved. License: [GPL-2](
 ## Reference Panel Creation
 
 ### Phase Reference Panel
-Pull the hg38 genetic map from [Eagle](https://alkesgroup.broadinstitute.org/Eagle/downloads/tables/). Run ids.Rmd to generate ID lists separated by sex; this will be used to create non-PAR male/female files for chrX.
+Pull the hg38 genetic map from [Eagle](https://alkesgroup.broadinstitute.org/Eagle/downloads/tables/). Run ids_ref_panel.Rmd to generate ID lists separated by sex; this will be used to create non-PAR male/female files for chrX.
 
 Using Eagle v2.4.1, run phase_ref_panel.sh to phase the reference panel.
 
