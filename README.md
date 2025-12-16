@@ -6,6 +6,9 @@ Copyright 2022, University of Pittsburgh. All Rights Reserved. License: [GPL-2](
 
 ## Reference Panel Creation
 
+### WGS Data
+WGS data for 1,285 Samoans is available on [dbGaP](https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs000972.v5.p1). Using GATK-SV, we successfully called structural variants in 1,276 of these participants. Thus, we created our reference panel with the combined SNV & SV calls for 1,276 Samoans.
+
 ### Phase Reference Panel
 Pull the hg38 genetic map from [Eagle](https://alkesgroup.broadinstitute.org/Eagle/downloads/tables/). Run ids_ref_panel.Rmd to generate ID lists separated by sex; this will be used to create non-PAR male/female files for chrX.
 
