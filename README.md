@@ -31,3 +31,8 @@ Use ids_target.Rmd to generate ID lists separated by sex. Then, run phase_target
 
 ### Impute Genotypes
 Run impute_target.sh to impute missing genotypes from the Samoan reference panel into the phased array data, using Minimac v4.1.6. After each part of chrX is finished imputing, run merge_chrX.sh to merge the files together.
+
+## Acknowledgements
+We would like to thank the Samoan participants for their participation in this research and the Samoan government for their support. This research was funded by National Institute of Health grants R01HL093093 (PI McGarvey) and R01HL133040 (PI Minster). Molecular data was created by TOPMed, supported by the NHLBI.
+
+
