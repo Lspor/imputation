@@ -16,6 +16,10 @@ This script also creates alternate versions of the same file as .bcf.gz and .msa
 ## Imputation
 Using the Samoan-specific reference panel created above, we will impute SVs & SNVs into 1,843 Samoans genotyped on an Affymetrix array.
 
+### Array Data
+Array data for 3,119 Samoans is available on [dbGaP](https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs000914.v1.p1).
+Of the 3,119 Samoans, 1,276 Samoans are part of the reference panel, so we are only imputing into 1,843 Samoans in this example.
+
 ### Harmonize Alleles
 Pull [UCSC fasta files](https://hgdownload.soe.ucsc.edu/goldenPath/hg38/chromosomes/). Then, run harmonize_target.sh to harmonize the target array data with the Samoan reference panel, using GenotypeHarmonizer v1.4.28.
 
