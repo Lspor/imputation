@@ -6,6 +6,12 @@ Copyright 2022, University of Pittsburgh. All Rights Reserved. License: [GPL-2](
 
 ## Reference Panel Creation
 
+### Phase Reference Panel
+Pull the hg38 genetic map from [Eagle](https://alkesgroup.broadinstitute.org/Eagle/downloads/tables/). Run ids.Rmd to generate ID lists separated by sex; this will be used to create non-PAR male/female files for chrX.
+
+Using Eagle v2.4.1, run phase_ref_panel.sh to phase the reference panel.
+
+This script also creates alternate versions of the same file as .bcf.gz and .msav formats for faster phasing and imputation into the target data. It also splits chrX into four files: PAR1, PAR2, non-PAR female, and non-PAR male.
 
 ## Imputation
 Using the Samoan-specific reference panel created above, we will impute SVs & SNVs into 1,843 Samoans genotyped on an Affymetrix array.
