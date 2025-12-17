@@ -48,7 +48,7 @@ echo Completed phasing chr $CHR
 # PAR 2: start 155701383; end 156030895
 
 # Make a non-PAR file for both males & females, separately
-# note that the 2010 Affymetrix data does not have any PAR2 SNVs
+# note that the 2010 Samoan Affymetrix data does not have any PAR2 SNVs
 
 if [ $CHR == "X" ]; then
   ## PAR1
