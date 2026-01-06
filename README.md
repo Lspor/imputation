@@ -5,6 +5,7 @@ Create a Samoan-specific SV and SNV reference panel, then impute the variants in
 Copyright 2025, University of Pittsburgh. All Rights Reserved. License: [GPL-2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html)
 
 ## Necessary Software
+- [Slurm](https://slurm.schedmd.com/documentation.html)
 - [BCFtools](https://samtools.github.io/bcftools/bcftools.html)
 - [PLINK v1.9](https://www.cog-genomics.org/plink/1.9/)
 - [Eagle v2.4.1](https://alkesgroup.broadinstitute.org/Eagle/)
