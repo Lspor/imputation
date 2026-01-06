@@ -1,0 +1,305 @@
+---
+title: "ref_panel.Rmd"
+author: "Lauren Spor"
+date: "2025-12-19"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Intro
+
+Create a Samoan-specific reference panel containing WGS SNVs & SVs called via GATK-SV.
+
+Data:
+
+**SNVs:**
+
+- dbGaP data available [here](https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs000972.v5.p1)
+- Participants: 1,285 WGS through TOPMed
+- Chromosomes: 1-22, X
+- Local File Paths: home/lms288/imputation/samoa/snv/ref_panel/polymorphic/snv_hg38_chr*.vcf.gz
+
+
+**SVs:**
+
+- Participants: 1,276 out of 1,285
+- Chromosomes: 1-22, X, Y
+- Local File Path: /home/lms288/discovery_hg38_sv_vcf
+
+```{r}
+library(magrittr, include.only = c("%>%", "%<>%"))
+library(tidyverse)
+```
+
+# Methods
+
+## Concatenate SNV & SV Files
+We will use BCFtools to concatenate the SNV & SV files. To do so, we must harmonize the sample IDs and place them in the same order.
+
+Our initial steps are to:
+
+1) Pull IDs from each file.
+2) Match sample ID & subject ID in original file order.
+3) Reheader file with subject ID
+4) Reorder file with sorted subject IDs, dropping samples without SV data.
+
+### Create Auxilliary Files: Pull IDs
+
+These files use sample IDs rather than subject IDs. We will pull a list from our files to see their order.
+
+**SVs**
+```{bash, eval = F}
+bcftools query -l /home/lms288/imputation/discovery_hg38_sv_vcf/SV.annotated.vcf.gz > aux/sv_sample.ids
+```
+
+**SNVs**
+```{bash, eval = F}
+bcftools query -l home/lms288/imputation/samoa/snv/ref_panel/polymorphic/snv_hg38_chr21.vcf.gz > aux/snv_sample.ids
+```
+
+
+### Create Auxilliary Files: Match sample IDs to subject IDs
+
+Some subjects have multiple samples, so we are converting everything to subject ID for easy matching between the SNV and SV data.
+
+```{r}
+match <- data.table::fread("/home/shared_data/samoa/wgs/sequenced_people.csv") %>% 
+  select(SUBJECT_ID, SAMPLE_ID) %>% 
+  arrange(SUBJECT_ID)
+match 
+```
+
+**SVs**
+There are 5 subjects whose sample IDs aren't in our reference file, I updated them to match based on our records.
+_REDACTED_
+```{r}
+sv_ids <- data.table::fread("aux/sv_sample.ids", header = F) %>% 
+  rename("SAMPLE_ID" = "V1")
+sv_ids
+
+match_sv <- left_join(sv_ids, match,
+                      by = "SAMPLE_ID") %>% 
+  mutate(SUBJECT_ID = case_match(SAMPLE_ID,
+                         "NWD_REDACTED1" ~ "SG_REDACTED1",
+                         "NWD_REDACTED2" ~ "SG_REDACTED2",
+                         "NWD_REDACTED3" ~ "SG_REDACTED3",
+                         "NWD_REDACTED4" ~ "SG_REDACTED4",
+                         "NWD_REDACTED5" ~ "SG_REDACTED5",
+                         .default = SUBJECT_ID))
+match_sv
+```
+
+We will need to rename the sample IDs to subject IDs before changing the ID order.
+```{r, eval = F}
+data.table::fwrite(match_sv, "aux/sv_reheader.ids",
+                    col.names = F, sep = " ")
+```
+
+**Ordered subject IDs**
+This arranges the subjects numerically.
+```{r}
+ordered_subjects <- match_sv %>% 
+  arrange(SUBJECT_ID) %>% 
+  select(SUBJECT_ID)
+ordered_subjects
+```
+
+```{r, eval = F}
+data.table::fwrite(ordered_subjects, "aux/ordered_subject.ids",
+                   col.names = F)
+```
+
+
+**Dropped Subject IDs**
+These are the 9 IDs without SV data.
+```{r}
+dropped_ids <- anti_join(match, match_sv,
+                         by = c("SUBJECT_ID"))
+dropped_ids
+```
+
+```{r, eval=F}
+data.table::fwrite(dropped_ids[,1], "aux/dropped.ids",
+                   col.names = F)
+```
+
+
+**SNVs**
+Now, we will create a file to reheader the SNV sample IDs to subject IDs.
+```{r}
+snv_ids <- data.table::fread("aux/snv_sample.ids", header = F) %>% 
+  rename("SAMPLE_ID" = "V1")
+
+match_snv <- left_join(snv_ids, match,
+                        by = "SAMPLE_ID")
+match_snv
+```
+
+```{r, eval = F}
+data.table::fwrite(match_snv, "aux/snv_reheader.ids",
+                   col.names = F, sep = " ")
+```
+
+
+### SV files
+
+Goals: 
+
+- Reheader SV file to convert from sample ID to subject ID
+- Reorder by sample ID
+- Remove monomorphic SVs
+- Only include variants with "PASS" Filter
+- Remove the single translocation (CTX)
+- Remove chrY
+
+Filters in the original file include the following:
+```
+##FILTER=<ID=PASS,Description="All filters passed">
+##FILTER=<ID=HIGH_NCR,Description="Unacceptably high rate of no-call GTs">
+##FILTER=<ID=MULTIALLELIC,Description="Multiallelic site">
+##FILTER=<ID=UNRESOLVED,Description="Variant is unresolved">
+##FILTER=<ID=outlier,Description="Variant enriched by outlier samples">
+```
+
+Multiallelic variants are dropped because they are all copy number variants (CNVs), which are all coded with an allele count of 0 and no genotypes. This will not be possible to impute in our protocol.
+
+The translocation is dropped because it is suspected to be the Philadelphia chromosome, which is most often somatic rather than germline.
+
+```{bash, eval = F}
+bcftools reheader ~/imputation/discovery_hg38_sv_vcf/SV.annotated.vcf.gz \
+  -s aux/sv_reheader.ids |
+  bcftools view \
+    -S aux/ordered_subject.ids \
+    -i 'MAF!=0 && FILTER="PASS" && INFO/ALT!="<CTX>"' \
+    -t ^chrY \
+    -Oz -o sv/sv_filt.vcf.gz --write-index=tbi
+```
+
+Check participant and SV count. We still have 1,276 participants, and we have 47,064 SVs.
+```{bash}
+# number of participants
+bcftools query -l sv/sv_filt.vcf.gz | wc -l
+
+# number of variants:
+bcftools query -f '%POS\n' sv/sv_filt.vcf.gz | wc -l
+```
+
+### Run script to create concatenated SV & SNV files for 1,276 participants
+
+- Split SV file by chromosome
+- Reheader, reorder, and remove 9 participants from the SNV data
+- Concatenate the files together, then sort them
+
+We have previously removed all monomorphic variants from the SNV files (defined as MAF==0, example below):
+```
+bcftools +fill-tags $SNV -Ou \
+    -- -t AF,MAF,AC,AC_Hom,AC_Het,NS | \
+  bcftools view -i 'MAF!=0' \
+    -Oz -o $SNV_OUT --write-index=tbi
+```
+
+```{bash, eval = F}
+sbatch 01_prep_files.sh
+```
+
+### Do not merge
+We chose not to merge the SNV only samples back in, as the missingness might cause issues. Plus, excluding them from the reference panel will allow us to check our SNV imputation concordance.
+
+## Phase Reference Panel
+
+
+### Pull hg38 genetic map with chrX
+
+We will be using Eagle v2.4.1 to phase our reference panel. To do so, we must first download the Eagle genetic map: https://alkesgroup.broadinstitute.org/Eagle/downloads/tables/genetic_map_hg38_withX.txt.gz
+
+```{bash, eval = F}
+wget https://alkesgroup.broadinstitute.org/Eagle/downloads/tables/genetic_map_hg38_withX.txt.gz -O aux/genetic_map_hg38_withX.txt.gz
+```
+
+
+### Create auxilliary files
+
+#### Sex
+To handle male hemizygosity on chrX, we will need to split chrX and thus abstract IDs for females and males, respectively.
+
+```{r}
+# load sex info with subject ID from dbGaP fam file
+sex_info <- data.table::fread("/home/shared_data/samoa/dbGAP_Samoa/final_submitted_files/dbgap-submission-genetic-data/samoa-gwas-dbgap.fam", header = F) %>% 
+  select(V2, V5) %>% 
+  rename("SUBJECT_ID" = "V2", "SEX" = "V5")
+sex_info
+
+# merge the datasets, maintaining order of first dataset
+subject_sex <- left_join(ordered_subjects, sex_info, by = "SUBJECT_ID")
+
+head(subject_sex)
+dim(subject_sex)
+```
+
+Filter files by sex. We have 770 females and 506 males in our reference panel.
+```{r}
+female <- subject_sex %>% 
+  filter(SEX == 2) %>% 
+  select(SUBJECT_ID)
+female
+
+male <- subject_sex %>% 
+  filter(SEX == 1) %>% 
+  select(SUBJECT_ID)
+male
+```
+
+Save files
+```{r, eval = F}
+data.table::fwrite(female, file = "aux/female.ids", col.names = F)
+data.table::fwrite(male, file = "aux/male.ids", col.names = F)
+```
+
+#### Chromosome Format
+Our existing VCF files have the chromosome column formatted as "chr##". To be compatible with PLINK files, we must create an auxiliary file to convert the "chr##" format to "##" format.
+
+```{bash, eval = F}
+paste <(bcftools view sv/sv_filt.vcf.gz | grep -v "#" | cut -f1 | uniq) \
+    <(seq 1 23) > aux/rename_chr.txt
+```
+
+
+### Phase reference panel
+[Eagle v2.4.1 user manual](https://alkesgroup.broadinstitute.org/Eagle/)
+
+After we phase our reference panel with Eagle, we will create compressed versions in a variety of different formats:
+
+- bcf.gz file: this will enable faster phasing for our target files
+- vcf.gz file, but without "chr" prefix in chromosome column: this is necessary for harmonizing our target data with GenotypeHarmonizer, since our target data are stored in PLINK bfiles
+- msav file: used for fast imputation with Minimac4
+
+After phasing chrX, we split chrX into four files for imputation: (PAR1, PAR2, and non-PAR for females & males, respectively).
+
+[Genome Reference Consortium position references] (https://www.ncbi.nlm.nih.gov/grc/human) build GRCh38.p14
+
+- PAR1: start 10001; end 2781479
+- non-PAR: start 2781480; end 155701382
+- PAR2: start 155701383; end 156030895
+
+```{bash, eval = F}
+sbatch 02_phase_ref_panel.sh
+```
+
+
+## Miscellaneous
+
+The first step in our imputation pipeline is to harmonize the target data with the reference panel using Genotype Harmonizer. To do so, we must create a version of our `ordered_subjects` file but with a FID column.
+
+```{r}
+plink_ids <- ordered_subjects %>% 
+  mutate(FID = 0, .before = SUBJECT_ID)
+plink_ids
+```
+
+```{r, eval = F}
+data.table::fwrite(plink_ids, "aux/plink.ids", 
+                   col.names = F, sep = " ")
+```
