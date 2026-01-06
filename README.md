@@ -37,3 +37,19 @@ You can assess SNV concordance by running the target/06_concordance.sh script, w
 
 ## Acknowledgements
 We would like to thank the Samoan participants for their participation in this research and the Samoan government for their support. This research was funded by National Institute of Health grants R01HL093093 (PI McGarvey) and R01HL133040 (PI Minster). Molecular data was created by TOPMed, supported by the NHLBI.
+
+imputation
+├── LICENSE
+├── README.md
+├── ref_panel
+│   ├── 01_prep_files.sh
+│   ├── 02_phase_ref_panel.sh
+│   └── ref_panel.Rmd
+└── target
+    ├── 01_pull_fasta.sh
+    ├── 02_harmonize.sh
+    ├── 03_phase_target.sh
+    ├── 04_impute.sh
+    ├── 05_merge_X.sh
+    ├── 06_concordance.sh
+    └── impute_groupA.Rmd
