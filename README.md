@@ -21,16 +21,19 @@ Using the Samoan-specific reference panel created above, we will impute SVs & SN
 
 ### Array Data
 Array data for 3,119 Samoans is available on [dbGaP](https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs000914.v1.p1).
-Of the 3,119 Samoans, 1,276 Samoans are part of the reference panel, so we are only imputing into 1,843 Samoans in this example.
+Of the 3,119 Samoans, 1,276 Samoans are part of the reference panel, so we are only imputing into 1,843 Samoans in this example. Use the target/impute_groupA.Rmd file to run the pipeline and create necessary auxilliary files.
 
 ### Harmonize Alleles
-Pull [UCSC fasta files](https://hgdownload.soe.ucsc.edu/goldenPath/hg38/chromosomes/). Then, run harmonize_target.sh to harmonize the target array data with the Samoan reference panel, using GenotypeHarmonizer v1.4.28.
+Pull [UCSC fasta files](https://hgdownload.soe.ucsc.edu/goldenPath/hg38/chromosomes/) with the 01_pull_fasta.sh script. Then, run 02_harmonize.sh to harmonize the target array data with the Samoan reference panel, using GenotypeHarmonizer v1.4.28.
 
 ### Phase Genotypes
-Use ids_target.Rmd to generate ID lists separated by sex. Then, run phase_target.sh to phase the harmonized array data with the Samoan reference panel, using Eagle v2.4.1. Split chrX.
+Run 03_phase_target.sh to phase the harmonized array data with the Samoan reference panel, using Eagle v2.4.1. Split chrX.
 
 ### Impute Genotypes
-Run impute_target.sh to impute missing genotypes from the Samoan reference panel into the phased array data, using Minimac v4.1.6. After each part of chrX is finished imputing, run merge_chrX.sh to merge the files together.
+Run 04_impute.sh to impute missing genotypes from the Samoan reference panel into the phased array data, using Minimac v4.1.6. After each part of chrX is finished imputing, run 05_merge_X.sh to merge the chromosome X files together.
+
+### Concordance
+You can assess SNV concordance by running the 06_concordance.sh script, which uses BCFtools gtcheck to compare imputed genotypes with WGS genotypes for the 9 individuals who were dropped from the panel do to missing SV calls.
 
 ## Acknowledgements
 We would like to thank the Samoan participants for their participation in this research and the Samoan government for their support. This research was funded by National Institute of Health grants R01HL093093 (PI McGarvey) and R01HL133040 (PI Minster). Molecular data was created by TOPMed, supported by the NHLBI.
