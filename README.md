@@ -4,6 +4,13 @@ Create a Samoan-specific SV and SNV reference panel, then impute the variants in
 ## Copyright information
 Copyright 2025, University of Pittsburgh. All Rights Reserved. License: [GPL-2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html)
 
+## Necessary Software
+- [BCFtools](https://samtools.github.io/bcftools/bcftools.html)
+- [PLINK v1.9](https://www.cog-genomics.org/plink/1.9/)
+- [Eagle v2.4.1](https://alkesgroup.broadinstitute.org/Eagle/)
+- [Minimac v4.1.6](https://github.com/statgen/Minimac4)
+- [GenotypeHarmonizer v1.4.28](https://github.com/molgenis/systemsgenetics/wiki/Genotype-Harmonizer)
+
 ## Reference Panel Creation
 
 ### WGS Data
