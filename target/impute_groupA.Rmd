@@ -1,0 +1,203 @@
+---
+title: "impute_groupA.Rmd"
+author: "Lauren Spor"
+date: "2026-01-05"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Intro
+
+Impute SNVs and SVs into Samoans using a Samoan-specific SNV and SV reference panel.
+
+## Data
+
+**Group A Example**
+
+- dbGaP data available [here](https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs000914.v1.p1)
+- Participants: 1,843 Samoans recruited in 2010
+- Chromosomes: 1-22, X
+- Assay: Affymetrix 6.0 array
+
+```{r}
+library(tidyverse)
+library(magrittr, include.only = c("%>%", "%<>%"))
+```
+
+
+# Methods
+
+## Create Folders
+
+```{bash}
+mkdir affy
+mkdir aux
+mkdir hg38_fasta
+mkdir affy/array
+mkdir affy/harmonized
+mkdir affy/phased
+mkdir affy/imputed
+mkdir affy/concordance
+```
+
+
+## Harmonize Target Array with Reference Panel
+
+We will use [Genotype Harmonizer](https://github.com/molgenis/systemsgenetics/wiki/Genotype-Harmonizer) to harmonize our data.
+
+Genotype Harmonizer does not output files in VCF format. So, we opted to output the files in PLINK format, then convert the files to VCF, and fix the reference allele using [UCSC hg38 fasta files](https://hgdownload.soe.ucsc.edu/goldenPath/hg38/chromosomes/) as a reference. 
+
+### Download hg38 fasta files
+
+```{bash, eval = F}
+sbatch 01_pull_fasta.sh
+```
+
+### Create Auxilliary Files
+PLINK will have chromosomes listed in "##" format, and we'd like to change them to "chr##" format. We can swap the column order of ref_panel/aux/rename_chr.txt to make a new file.
+
+```{bash, eval = F}
+awk '{print $2, $1}' ../ref_panel/aux/rename_chr.txt > aux/rename_chr_flipped.txt
+```
+
+
+### Run Genotype Harmonizer
+Note: for me, bcftools +fixref plugin only works if I execute this script in my terminal, rather than from R Markdown.
+```{bash, eval = F}
+sbatch 02_harmonize.sh
+```
+
+## Phase Target Array with Reference Panel
+
+We will use [Eagle](https://alkesgroup.broadinstitute.org/Eagle/) to phase our data. We previously pulled the genetic map from Eagle when creating the reference panel.
+
+When in VCF format, Eagle recommends phasing chromosome X in one chunk. We will split it into groups (PAR1, PAR2, non-PAR male, non-PAR female) after phasing, for imputation. The Affymetrix array does not have PAR2 SNVs, so we will not make a section for that region.
+
+
+### Create sample list of males vs females to split X chromosome non-PAR region.
+
+Using one of the array files, read the sample and subject IDs.
+```{r}
+# this file has the order of our samples
+subject_ids <- data.table::fread(
+  "affy/array/array_affy_hg38_chr22.fam",
+                                header = F) %>% 
+  rename("subject_id" = "V2", "sex" = "V5") %>% 
+  select("subject_id", "sex")
+subject_ids
+```
+Filter files by sex. We have 1,096 females and 747 males.
+```{r}
+female <- subject_ids %>% 
+  filter(sex == 2) %>% 
+  select(subject_id)
+female
+
+male <- subject_ids %>% 
+  filter(sex == 1) %>% 
+  select(subject_id)
+male
+```
+
+Save files
+```{r, eval = F}
+data.table::fwrite(female,
+                   file = "aux/female_affy.ids",
+                   col.names = F)
+data.table::fwrite(male,
+                   file = "aux/male_affy.ids",
+                   col.names = F)
+```
+
+### Phase with Eagle
+This script also splits chrX.
+```{bash, eval = F}
+sbatch 03_phase_target.sh
+```
+
+## Impute Target Array using Reference Panel
+
+Use [Minimac4](https://github.com/statgen/Minimac4) to impute missing SNVs and SVs. 
+
+We are imputing the entire chromosome at once, rather than in segments, to avoid splitting SVs. PAR1 has few SNVs, so we need to lower the minimum ratio in order to impute variants. This script typically works best for me if I only run 5 chromosomes at a time, rather than all chromosomes at once.
+
+```{bash, eval = F}
+sbatch 04_impute.sh
+```
+
+After imputation, we'll combine the non-PAR regions for males and females, then merge the data with PAR1.
+
+```{bash = F}
+sbatch 05_merge_X.sh
+```
+
+## Concordance
+Pull the IDs for the 9 dropped participants. Then, use BCFtools gtcheck to get the concordance across all chromosomes.
+
+### Make pairs file
+```{r}
+wgs_ids <- data.table::fread("/home/shared_data/samoa/wgs/sequenced_people.csv") %>% 
+              select(SUBJECT_ID, SAMPLE_ID) %>% 
+              arrange(SUBJECT_ID)
+
+sub_id_9 <- data.table::fread("../ref_panel/aux/dropped.ids",
+                              header = F) %>% 
+              dplyr::rename(SUBJECT_ID = V1) %>% 
+              left_join(wgs_ids, by = "SUBJECT_ID")
+sub_id_9
+```
+
+Save file
+```{r, eval = F}
+data.table::fwrite(sub_id_9, "aux/pairs.ids",
+                   col.names = F, sep = "\t")
+```
+
+### Run concordance script
+```{bash, eval = F}
+sbatch 06_concordance.sh
+```
+
+Once the script is finished running, combine all of the chromosomes and take the average concordance per participant.
+
+```{bash, eval = F}
+array=($(seq 1 22) X)
+
+for CHR in "${array[@]}"; do
+  awk 'NR>33' affy/concordance/geno_check_chr${CHR} | sed "s/DCv2/chr${CHR}/g" \
+  >> affy/concordance/geno_check_all.txt
+done
+```
+
+### Calculate Average Concordance
+Get concordance for each participant per chromosome.
+```{r}
+gtcheck <- data.table::fread("affy/concordance/geno_check_all.txt", header = F)
+
+names(gtcheck) <- c("chr", "imputed", "genotyped", "discordant_snps",
+                      "hwe_p", "sites_compared", "n_matching_geno")
+gtcheck %<>%
+  mutate(condordance = n_matching_geno/sites_compared) %>% 
+  select(chr, imputed, genotyped, condordance, n_matching_geno, sites_compared)
+gtcheck
+
+# number of SNVs compared
+sum(unique(gtcheck$sites_compared))
+```
+
+Split concordance data by participant
+```{r}
+gtxpar <- split(gtcheck, gtcheck$imputed)
+gtxpar
+```
+
+Get concordance across entire genome.
+```{r}
+sums <- sapply(gtxpar,
+               function(df) (sum(df$n_matching_geno, na.rm = TRUE))/sum(df$sites_compared, na.rm = TRUE))
+sums
+mean(sums)
+```
