@@ -41,7 +41,7 @@ bcftools index -t $PHASED.vcf.gz
 echo Completed phasing chr $CHR
 
 # split chr X
-# position reference: https://www.ncbi.nlm.nih.gov/grc/human
+# position reference: https://www.ncbi.nlm.nih.gov/grc/human build GRCh38.p14
 
 # PAR 1: start 10001; end 2781479
 # non-PAR: start 2781480; end 155701382
