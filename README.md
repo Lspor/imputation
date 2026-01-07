@@ -46,6 +46,7 @@ You can assess SNV concordance by running the target/06_concordance.sh script, w
 ## Acknowledgements
 We would like to thank the Samoan participants for their participation in this research and the Samoan government for their support. This research was funded by National Institute of Health grants R01HL093093 (PI McGarvey) and R01HL133040 (PI Minster). Molecular data was created by TOPMed, supported by the NHLBI.
 
+## Directory
 ```
 imputation
 ├── LICENSE
