@@ -20,14 +20,14 @@ Data:
 - dbGaP data available [here](https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs000972.v5.p1)
 - Participants: 1,285 WGS through TOPMed
 - Chromosomes: 1-22, X
-- Local File Paths: home/lms288/imputation/samoa/snv/ref_panel/polymorphic/snv_hg38_chr*.vcf.gz
+- Local File Paths: ~/imputation/samoa/snv/ref_panel/polymorphic/snv_hg38_chr*.vcf.gz
 
 
 **SVs:**
 
 - Participants: 1,276 out of 1,285
 - Chromosomes: 1-22, X, Y
-- Local File Path: /home/lms288/discovery_hg38_sv_vcf
+- Local File Path: ~/discovery_hg38_sv_vcf
 
 ```{r}
 library(magrittr, include.only = c("%>%", "%<>%"))
@@ -52,12 +52,12 @@ These files use sample IDs rather than subject IDs. We will pull a list from our
 
 **SVs**
 ```{bash, eval = F}
-bcftools query -l /home/lms288/imputation/discovery_hg38_sv_vcf/SV.annotated.vcf.gz > aux/sv_sample.ids
+bcftools query -l ~/imputation/discovery_hg38_sv_vcf/SV.annotated.vcf.gz > aux/sv_sample.ids
 ```
 
 **SNVs**
 ```{bash, eval = F}
-bcftools query -l home/lms288/imputation/samoa/snv/ref_panel/polymorphic/snv_hg38_chr21.vcf.gz > aux/snv_sample.ids
+bcftools query -l ~/imputation/samoa/snv/ref_panel/polymorphic/snv_hg38_chr21.vcf.gz > aux/snv_sample.ids
 ```
 
 
@@ -303,3 +303,4 @@ plink_ids
 data.table::fwrite(plink_ids, "aux/plink.ids", 
                    col.names = F, sep = " ")
 ```
+
