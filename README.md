@@ -10,17 +10,17 @@ imputation
 ├── LICENSE
 ├── README.md
 ├── ref_panel
-│   ├── 01_prep_files.sh
-│   ├── 02_phase_ref_panel.sh
-│   └── ref_panel.Rmd
+│   ├── 01_ref_panel.Rmd
+│   ├── 02_prep_files.sh
+│   └── 03_phase_ref_panel.sh
 └── target
-    ├── 01_pull_fasta.sh
-    ├── 02_harmonize.sh
-    ├── 03_phase_target.sh
-    ├── 04_impute.sh
-    ├── 05_merge_X.sh
-    ├── 06_concordance.sh
-    └── impute_groupA.Rmd
+    ├── 01_impute_groupA.Rmd
+    ├── 02_pull_fasta.sh
+    ├── 03_harmonize.sh
+    ├── 04_phase_target.sh
+    ├── 05_impute.sh
+    ├── 06_merge_X.sh
+    └── 07_concordance.sh
 ```
 
 ## Necessary Software
