@@ -50,6 +50,10 @@ Our initial steps are to:
 
 These files use sample IDs rather than subject IDs. We will pull a list from our files to see their order.
 
+```{bash, eval = F}
+mkdir aux
+```
+
 **SVs**
 ```{bash, eval = F}
 bcftools query -l ~/imputation/discovery_hg38_sv_vcf/SV.annotated.vcf.gz > aux/sv_sample.ids
@@ -202,7 +206,7 @@ bcftools +fill-tags $SNV -Ou \
 ```
 
 ```{bash, eval = F}
-sbatch 01_prep_files.sh
+sbatch 02_prep_files.sh
 ```
 
 ### Do not merge
@@ -285,7 +289,7 @@ After phasing chrX, we split chrX into four files for imputation: (PAR1, PAR2, a
 - PAR2: start 155701383; end 156030895
 
 ```{bash, eval = F}
-sbatch 02_phase_ref_panel.sh
+sbatch 03_phase_ref_panel.sh
 ```
 
 
@@ -303,4 +307,5 @@ plink_ids
 data.table::fwrite(plink_ids, "aux/plink.ids", 
                    col.names = F, sep = " ")
 ```
+
 
