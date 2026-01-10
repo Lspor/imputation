@@ -4,6 +4,25 @@ Create a Samoan-specific SV and SNV reference panel, then impute the variants in
 ## Copyright information
 Copyright 2025, University of Pittsburgh. All Rights Reserved. License: [GPL-2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html)
 
+## Directory
+```
+imputation
+├── LICENSE
+├── README.md
+├── ref_panel
+│   ├── 01_prep_files.sh
+│   ├── 02_phase_ref_panel.sh
+│   └── ref_panel.Rmd
+└── target
+    ├── 01_pull_fasta.sh
+    ├── 02_harmonize.sh
+    ├── 03_phase_target.sh
+    ├── 04_impute.sh
+    ├── 05_merge_X.sh
+    ├── 06_concordance.sh
+    └── impute_groupA.Rmd
+```
+
 ## Necessary Software
 - [Slurm](https://slurm.schedmd.com/documentation.html)
 - [BCFtools](https://samtools.github.io/bcftools/bcftools.html)
@@ -46,21 +65,3 @@ You can assess SNV concordance by running the target/06_concordance.sh script, w
 ## Acknowledgements
 We would like to thank the Samoan participants for their participation in this research and the Samoan government for their support. This research was funded by National Institute of Health grants R01HL093093 (PI McGarvey) and R01HL133040 (PI Minster). Molecular data was created by TOPMed, supported by the NHLBI.
 
-## Directory
-```
-imputation
-├── LICENSE
-├── README.md
-├── ref_panel
-│   ├── 01_prep_files.sh
-│   ├── 02_phase_ref_panel.sh
-│   └── ref_panel.Rmd
-└── target
-    ├── 01_pull_fasta.sh
-    ├── 02_harmonize.sh
-    ├── 03_phase_target.sh
-    ├── 04_impute.sh
-    ├── 05_merge_X.sh
-    ├── 06_concordance.sh
-    └── impute_groupA.Rmd
-```
