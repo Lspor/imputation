@@ -39,7 +39,7 @@ WGS data for 1,285 Samoans is available on [dbGaP](https://www.ncbi.nlm.nih.gov/
 ### Phase Reference Panel
 Run ref_panel/01_ref_panel.Rmd to create the reference panel. This will create auxilliary files and run neccessary scripts, including ref_panel/02_prep_files.sh.
 
-Pull the hg38 genetic map from [Eagle](https://alkesgroup.broadinstitute.org/Eagle/downloads/tables/). Then, run ref_panel/03_phase_ref_pnael.sh to phase the reference panel with [Eagle v2.4.1](https://alkesgroup.broadinstitute.org/Eagle/).
+Pull the hg38 genetic map from [Eagle](https://alkesgroup.broadinstitute.org/Eagle/downloads/tables/). Then, run ref_panel/03_phase_ref_panel.sh to phase the reference panel with [Eagle v2.4.1](https://alkesgroup.broadinstitute.org/Eagle/).
 
 This script also creates alternate versions of the same file as .bcf.gz and .msav formats for faster phasing and imputation into the target data. It also splits chrX into four files: PAR1, PAR2, non-PAR female, and non-PAR male.
 
