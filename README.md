@@ -41,7 +41,7 @@ Run target/03_phase_target.sh to phase the harmonized array data with the Samoan
 Run target/04_impute.sh to impute missing genotypes from the Samoan reference panel into the phased array data, using [Minimac v4.1.6](https://github.com/statgen/Minimac4). After each part of chrX is finished imputing, run target/05_merge_X.sh to merge the chromosome X files together.
 
 ### Concordance
-You can assess SNV concordance by running the target/06_concordance.sh script, which uses [BCFtools](https://samtools.github.io/bcftools/bcftools.html) gtcheck to compare imputed genotypes with WGS genotypes for the 9 individuals who were dropped from the panel do to missing SV calls.
+You can assess SNV concordance by running the target/06_concordance.sh script, which uses [BCFtools](https://samtools.github.io/bcftools/bcftools.html) gtcheck to compare imputed genotypes with WGS genotypes for the 9 individuals who were dropped from the panel due to missing SV calls.
 
 ## Acknowledgements
 We would like to thank the Samoan participants for their participation in this research and the Samoan government for their support. This research was funded by National Institute of Health grants R01HL093093 (PI McGarvey) and R01HL133040 (PI Minster). Molecular data was created by TOPMed, supported by the NHLBI.
