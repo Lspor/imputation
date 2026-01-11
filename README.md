@@ -2,7 +2,7 @@
 Create a Samoan-specific SV and SNV reference panel, then impute the variants into Samoans.
 
 ## Copyright information
-Copyright 2025, University of Pittsburgh. All Rights Reserved. License: [GPL-2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html)
+Copyright 2026, University of Pittsburgh. All Rights Reserved. License: [GPL-2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html)
 
 ## Directory
 ```
