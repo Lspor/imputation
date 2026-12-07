@@ -1,26 +1,28 @@
 # Imputation
 Create a Samoan-specific SV and SNV reference panel, then impute the variants into Samoans.
 
+Preprint available on medRxiv [(doi: 10.64898/2026.07.07.26357461)](https://www.medrxiv.org/content/10.64898/2026.07.07.26357461v1)
+
 ## Copyright information
 Copyright 2026, University of Pittsburgh. All Rights Reserved. License: [GPL-2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html)
 
 ## Directory
 ```
 imputation
-├── LICENSE
-├── README.md
 ├── ref_panel
 │   ├── 01_ref_panel.Rmd
 │   ├── 02_prep_files.sh
 │   └── 03_phase_ref_panel.sh
-└── target
-    ├── 01_impute_groupA.Rmd
-    ├── 02_pull_fasta.sh
-    ├── 03_harmonize.sh
-    ├── 04_phase_target.sh
-    ├── 05_impute.sh
-    ├── 06_merge_X.sh
-    └── 07_concordance.sh
+├── target
+│   ├── 01_impute_groupA.Rmd
+│   ├── 02_pull_fasta.sh
+│   ├── 03_harmonize.sh
+│   ├── 04_phase_target.sh
+│   ├── 05_impute.sh
+│   ├── 06_merge_X.sh
+│   └── 07_concordance.sh
+├── LICENSE
+└── README.md
 ```
 
 ## Necessary Software
